@@ -476,3 +476,10 @@ against that same file, so a rewritten backup would have restored cleanly.
 Status: `W4B=PASS` for the agent identity. `-Status` reports `BOUNDARY=ENFORCED_AS_OF` while the
 build and the three ACL hashes still match the artifact. It stays `ADVISORY` after any edit to
 either script until `-Verify` runs again.
+
+**W4B is not E3 and not E4.** It binds one local identity on two paths. A harness, shell,
+interpreter or MCP server that runs under any other token - including the owner token - is not
+affected by it, and the durable store itself still enforces nothing: there is no mandatory gate
+at the store (E4), and there is no proven identity restriction across every execution path (E3).
+`W4B=PASS` therefore says "this account, on these two paths, under this measurement", and nothing
+wider.
