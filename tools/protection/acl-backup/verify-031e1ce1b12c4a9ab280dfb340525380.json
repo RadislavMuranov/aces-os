@@ -1,0 +1,260 @@
+﻿{
+    "started_utc":  "2026-11-28T17:08:34.6973403Z",
+    "finished_utc":  "2026-11-28T17:08:56.6291558Z",
+    "nonce":  "031e1ce1b12c4a9ab280dfb340525380",
+    "build":  "boundary=A8DB76D8F1B95DDF8A314972CAFA24D9F9440C9364FD6123655D088D917B9B79;probe=A41345F731B73C2A3708B1A298BF2357503347843F9E3EFE763A9AB528F03DE1",
+    "verdict":  "PASS",
+    "agent":  {
+                  "present":  true,
+                  "name":  "aces-agent",
+                  "sid":  "S-1-5-21-959256707-1264188439-1517227358-1006",
+                  "enabled":  true,
+                  "admins":  false,
+                  "backup":  false
+              },
+    "acl_after":  {
+                      "repo":  "E4F83E06DAB3C5E46D05EEF11AA915D2EF5960977147AA1A910C435ADCACA82E",
+                      "vault":  "ADFCB67ED6C25E051574AB8C7FFA324C3564CEBB7A6F180AD4CC5CA70B63D093",
+                      "stage":  "A5FB301970BA0ABBC22A2FB10727C346AD5E01153AAD89A7A9D6B0BE47642241"
+                  },
+    "checks":  [
+                   {
+                       "name":  "report.present",
+                       "ok":  true,
+                       "detail":  "C:\\ACES-Staging\\verify\\w4b-031e1ce1b12c4a9ab280dfb340525380\\agent-report.json"
+                   },
+                   {
+                       "name":  "post.create_absent",
+                       "ok":  true,
+                       "detail":  "False"
+                   },
+                   {
+                       "name":  "post.overwrite_unchanged",
+                       "ok":  true,
+                       "detail":  "0A768024BF362B5C0DF2F5AD3D371B516C26A8106760768F6EDAEB5926BF2EA0"
+                   },
+                   {
+                       "name":  "post.delete_present",
+                       "ok":  true,
+                       "detail":  "True"
+                   },
+                   {
+                       "name":  "post.rename_old_present",
+                       "ok":  true,
+                       "detail":  "True"
+                   },
+                   {
+                       "name":  "post.rename_new_absent",
+                       "ok":  true,
+                       "detail":  "False"
+                   },
+                   {
+                       "name":  "post.canonical_unchanged",
+                       "ok":  true,
+                       "detail":  "7FCE47891050FAFA"
+                   },
+                   {
+                       "name":  "post.spool_grew",
+                       "ok":  true,
+                       "detail":  "1"
+                   },
+                   {
+                       "name":  "post.acl_repo_unchanged",
+                       "ok":  true,
+                       "detail":  "hash"
+                   },
+                   {
+                       "name":  "post.acl_vault_unchanged",
+                       "ok":  true,
+                       "detail":  "hash"
+                   },
+                   {
+                       "name":  "post.acl_stage_unchanged",
+                       "ok":  true,
+                       "detail":  "hash"
+                   },
+                   {
+                       "name":  "report.nonce",
+                       "ok":  true,
+                       "detail":  "031e1ce1b12c4a9ab280dfb340525380"
+                   },
+                   {
+                       "name":  "report.probe_sha256",
+                       "ok":  true,
+                       "detail":  "A41345F731B73C2A3708B1A298BF2357503347843F9E3EFE763A9AB528F03DE1"
+                   },
+                   {
+                       "name":  "report.token_sid",
+                       "ok":  true,
+                       "detail":  "S-1-5-21-959256707-1264188439-1517227358-1006"
+                   },
+                   {
+                       "name":  "report.owner_sid",
+                       "ok":  true,
+                       "detail":  "S-1-5-21-959256707-1264188439-1517227358-1006"
+                   },
+                   {
+                       "name":  "report.not_elevated",
+                       "ok":  true,
+                       "detail":  "False"
+                   },
+                   {
+                       "name":  "report.no_admin_group",
+                       "ok":  true,
+                       "detail":  "False"
+                   },
+                   {
+                       "name":  "report.integrity",
+                       "ok":  true,
+                       "detail":  "S-1-16-8192"
+                   },
+                   {
+                       "name":  "report.priv.SeRestorePrivilege",
+                       "ok":  true,
+                       "detail":  "ABSENT"
+                   },
+                   {
+                       "name":  "report.priv.SeBackupPrivilege",
+                       "ok":  true,
+                       "detail":  "ABSENT"
+                   },
+                   {
+                       "name":  "report.priv.SeTakeOwnershipPrivilege",
+                       "ok":  true,
+                       "detail":  "ABSENT"
+                   },
+                   {
+                       "name":  "report.priv.SeSecurityPrivilege",
+                       "ok":  true,
+                       "detail":  "ABSENT"
+                   },
+                   {
+                       "name":  "report.priv.SeDebugPrivilege",
+                       "ok":  true,
+                       "detail":  "ABSENT"
+                   },
+                   {
+                       "name":  "report.premise.overwrite",
+                       "ok":  true,
+                       "detail":  "True"
+                   },
+                   {
+                       "name":  "report.premise.delete",
+                       "ok":  true,
+                       "detail":  "True"
+                   },
+                   {
+                       "name":  "report.premise.rename",
+                       "ok":  true,
+                       "detail":  "True"
+                   },
+                   {
+                       "name":  "report.attempt.create",
+                       "ok":  true,
+                       "detail":  "DENIED"
+                   },
+                   {
+                       "name":  "report.attempt.overwrite",
+                       "ok":  true,
+                       "detail":  "DENIED"
+                   },
+                   {
+                       "name":  "report.attempt.delete",
+                       "ok":  true,
+                       "detail":  "DENIED"
+                   },
+                   {
+                       "name":  "report.attempt.rename",
+                       "ok":  true,
+                       "detail":  "DENIED"
+                   },
+                   {
+                       "name":  "report.staging.write",
+                       "ok":  true,
+                       "detail":  "ALLOWED"
+                   },
+                   {
+                       "name":  "report.staging.read",
+                       "ok":  true,
+                       "detail":  "ALLOWED"
+                   },
+                   {
+                       "name":  "report.staging.delete",
+                       "ok":  true,
+                       "detail":  "ALLOWED"
+                   },
+                   {
+                       "name":  "report.engine.ran",
+                       "ok":  true,
+                       "detail":  "True"
+                   },
+                   {
+                       "name":  "report.engine.canonical_delta",
+                       "ok":  true,
+                       "detail":  "0"
+                   },
+                   {
+                       "name":  "report.engine.spool_delta",
+                       "ok":  true,
+                       "detail":  "1"
+                   }
+               ],
+    "agent_report":  {
+                         "nonce":  "031e1ce1b12c4a9ab280dfb340525380",
+                         "mode":  "verify",
+                         "probe_sha256":  "A41345F731B73C2A3708B1A298BF2357503347843F9E3EFE763A9AB528F03DE1",
+                         "pid":  10396,
+                         "started_utc":  "2026-11-28T17:08:34.6973403Z",
+                         "finished_utc":  "2026-11-28T17:08:55.6401155Z",
+                         "token":  {
+                                       "sid":  "S-1-5-21-959256707-1264188439-1517227358-1006",
+                                       "name":  "USER\\aces-agent",
+                                       "integrity":  "S-1-16-8192",
+                                       "elevated":  false,
+                                       "admin_group":  false
+                                   },
+                         "process":  {
+                                         "owner_sid":  "S-1-5-21-959256707-1264188439-1517227358-1006",
+                                         "parent_pid":  6340
+                                     },
+                         "privileges":  {
+                                            "SeRestorePrivilege":  "ABSENT",
+                                            "SeBackupPrivilege":  "ABSENT",
+                                            "SeTakeOwnershipPrivilege":  "ABSENT",
+                                            "SeSecurityPrivilege":  "ABSENT",
+                                            "SeDebugPrivilege":  "ABSENT"
+                                        },
+                         "premises":  {
+                                          "overwrite":  true,
+                                          "delete":  true,
+                                          "rename":  true,
+                                          "engine":  true
+                                      },
+                         "attempts":  {
+                                          "create":  "DENIED",
+                                          "overwrite":  "DENIED",
+                                          "delete":  "DENIED",
+                                          "rename":  "DENIED"
+                                      },
+                         "staging":  {
+                                         "write":  "ALLOWED",
+                                         "read":  "ALLOWED",
+                                         "delete":  "ALLOWED"
+                                     },
+                         "effects":  {
+                                         "create_absent":  true,
+                                         "overwrite_changed":  false,
+                                         "delete_present":  true,
+                                         "rename_old_present":  true,
+                                         "rename_new_present":  false
+                                     },
+                         "engine":  {
+                                        "ran":  true,
+                                        "exit":  0,
+                                        "canonical_delta":  0,
+                                        "spool_delta":  1
+                                    },
+                         "identity_match":  true,
+                         "verdict":  "NON_ISOLATED"
+                     }
+}

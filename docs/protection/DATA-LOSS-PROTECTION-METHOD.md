@@ -242,13 +242,13 @@ as advisory (ASA-003.3 §11.7 coverage rule).
 | MC-13 | Staging zone outside the durable zone, no Allow exception | `C:\ACES-Staging`, contract §2.1 | **DONE (path created)** |
 | MC-14 | Audit spool fallback with `SPOOL` marker; both unwritable → DENY | 2 named tests + engine `journal()` | **DONE** |
 | MC-15 | Snapshot archives the spool | `staging-spool.zip` in the manifest after the fallback probe wrote 1 row | **DONE** |
-| MC-16 | E3 deny ACE applied to repo and Vault | `icacls` output + agent-identity probe | **NOT STARTED (tooling ready)** |
+| MC-16 | E3 deny ACE applied to repo and Vault | `icacls` output + agent-identity probe, `verify-fb686338...json` | **DONE (2026-11-28)** |
 | MC-17 | W4b tooling is ASCII, parser-clean, and has an owner-token control run | `w4b-identity-boundary.ps1`, `w4b-probe.ps1` | **DONE** |
-| MC-18 | The agent token shows `administrators=ABSENT` and all bypass privileges `ABSENT` | `w4b-probe.txt` from the agent run | **NOT STARTED** |
+| MC-18 | The agent token shows `administrators=ABSENT` and all bypass privileges `ABSENT` | `agent-report.json` in `w4b-fb686338...`, five privileges `ABSENT` | **DONE (2026-11-28)** |
 | MC-19 | Vault DACL is protected and denies the Codex group write/delete, with no allow exception | `Get-Acl` dump, `vault-pre-codex.sddl` | **DONE** |
 | MC-20 | The denial is proven inside the Codex sandbox token | probe launched as the Codex identity | **NOT STARTED (no credential)** |
-| MC-21 | W4b tooling passes its own preflight | `-SelfCheck` 16/16 PASS, exit 0 | **DONE** |
-| MC-22 | Agent-token `-Verify` returns `W4B=PASS` | owner report with nonce, both SIDs, post-state | **NOT STARTED** |
+| MC-21 | W4b tooling passes its own preflight | `-SelfCheck` 16/16 PASS, exit 0 (needs elevation: it sets a SACL) | **DONE** |
+| MC-22 | Agent-token `-Verify` returns `W4B=PASS` | `verify-fb686338...json`, 38/38, both SIDs, post-state | **DONE (2026-11-28)** |
 
 ### 5.1 Implemented rules (W1 policy body)
 
@@ -313,6 +313,15 @@ commands stay advisory in both modes, because static parsing is not a boundary.
 direct shell, a script interpreter, and a differently mounted MCP server remain outside the
 hook's reach; those are closed by E3 (identity) and E4 (store gate), which are not implemented.
 No statement in this record may be read as "write to the durable zone is impossible".
+
+W4b closes that reach for one identity on one path: the local account `aces-agent` is denied
+write on the repository and the Vault by ACL, and the denial is measured from that token, not
+from the hook. It does not close a hook-ignoring harness, and it says nothing about a process
+that runs with the owner token. An MCP-based coding harness of that kind - DeepAI Code is one -
+never reads `.claude/settings.json`, so the hook engine does not see its file operations, and
+the `aces-agent` deny does not apply to it either; what bounds its writes is the harness's own
+file policy, not this boundary. The residual risk is therefore named twice: harnesses outside
+hook reach, and the owner token itself.
 
 ## 10. Write-authority records (W4)
 
@@ -416,19 +425,54 @@ The first W4b hand-off failed acceptance. The causes were in the tooling, not in
    before any change under `tools/protection/acl-backup/` inside the repository, so the agent can
    read them but not rewrite them; `-Rollback` restores all three, verifies the hash, removes the
    agent ACE from `verify` and `audit\spool`, and refuses to delete the account while any ACE remains.
-5. Staging was writable by Authenticated Users through inheritance, and the first draft changed its
-   root, which would have locked every other sandbox identity out of the evidence area. `-Apply` now
-   leaves `C:\ACES-Staging` untouched and grants the agent Modify only on `verify\` and
-   `audit\spool\`; the backups live in the repository, and the probe runs from
-   `tools\protection\w4b-probe.ps1` (agent read-execute), so it cannot edit its trusted source.
+5. Staging is writable by Authenticated Users through inheritance, and the first draft changed its
+   root, which would have locked every other sandbox identity out of the evidence area. `-Apply`
+   leaves `C:\ACES-Staging` untouched; the agent's `Modify` there comes from that inheritance on the
+   whole root, and the only explicit grants are on `verify\` and `audit\spool\`. The backups live in
+   the repository, so the probe runs from `tools\protection\w4b-probe.ps1` (agent read-execute) and
+   cannot edit its trusted source.
 
-Owner-side preflight, no agent credential: `-SelfCheck` returns 16/16 PASS, exit 0, and
-removes its scratch tree. It covers SDDL and hash roundtrip on a directory with a child, child
-inheritance of the deny and its removal on restore, owner create/read/delete in staging, and the
-detector run under the owner token: `NON_ISOLATED`, exit 1, identity mismatch, admin member,
-elevated, create allowed. It also proves the engine discriminator: as the owner,
-`canonical_delta=1` and `spool_delta=0`; the agent run must show `0` and `1`, because the agent
-cannot append to the canonical journal.
+Owner-side preflight, no agent credential: `-SelfCheck` (elevated, because it sets a SACL)
+returns 16/16 PASS, exit 0, and removes its scratch tree. It covers descriptor and hash
+roundtrip on a directory with a child, child inheritance of the deny and its removal on restore,
+owner create/read/delete in staging, and the detector run under the owner token: `NON_ISOLATED`,
+exit 1, identity mismatch, admin member, elevated, create allowed. It also proves the engine
+discriminator: as the owner, `canonical_delta=1` and `spool_delta=0`; the agent run must show `0`
+and `1`, because the agent cannot append to the canonical journal.
 
-Not proven: the agent-token run. `-Apply` and `-Verify` each prompt (APPLY / agent password) and
-were not executed here. Until `W4B=PASS` is produced, the boundary stays `ADVISORY`.
+**Executed 2026-11-28.** `-Verify` ran twice under the agent credential and both runs returned
+`W4B=PASS` with 38/38 checks true: `verify-fb686338820e4f3ea82533a9b1cd8b25.json` (19:15:36Z)
+and `verify-f9dcd7b2f8be4c5ab29b508e03459d33.json` (19:02:25Z). The probe reported `ISOLATED`,
+all four durable attempts `DENIED` with every premise true, token and process owner
+`S-1-5-21-959256707-1264188439-1517227358-1006`, integrity `S-1-16-8192`, no Administrators
+membership, no elevation, five bypass privileges `ABSENT`, staging write/read/delete `ALLOWED`,
+`canonical_delta=0`, `spool_delta=1`, exit code 0. Both artifacts name the same build
+(boundary `B48FDCB7`, probe `77B14310`), which is the committed tree.
+
+Two tooling defects surfaced while producing the first artifact and are fixed in `7bce815`:
+
+1. `checks = @($C)` on a `List[object]` throws `Argument types do not match` under PowerShell 5.1.
+   It threw in the 19:38 run, so that run wrote the agent report and no owner report at all; the
+   20:08 run with the same code produced 36 checks. The failure is state-dependent, which is the
+   worst kind: it looks green until it does not. Now `@($C.ToArray())`.
+2. The probe read `$premOk` before assigning it. Without strict mode the variable was `$null`,
+   `$denied` stayed false, and the probe could never return `ISOLATED`. It now runs under
+   `Set-StrictMode -Version Latest`, which also forced explicit reads of the optional request
+   fields (`mode`, `nonce`, `probe_sha256`, `started_utc`).
+
+`verify-031e...json` is kept as history only: its owner-side matrix is valid, its embedded
+detector verdict (`NON_ISOLATED`) was produced by the broken probe and is void.
+
+`-Verify` now fails when the embedded verdict is not `ISOLATED` or the probe exit code is not 0,
+and `-Status` reads `acl-backup\verify-<nonce>.json`. Before that, `-Status` looked for a
+`report.json` that was never written and printed `last.verdict=none`, `BOUNDARY=ADVISORY` even
+after a PASS.
+
+`-RollbackCodex` now reads the pre-Codex Vault backup only from `tools/protection/acl-backup/`
+(Deny for the agent) and checks its `sha256` sidecar before restoring. The copy that used to sit
+under `C:\ACES-Staging\acl-backup` was writable by the agent, and the restore verified the result
+against that same file, so a rewritten backup would have restored cleanly.
+
+Status: `W4B=PASS` for the agent identity. `-Status` reports `BOUNDARY=ENFORCED_AS_OF` while the
+build and the three ACL hashes still match the artifact. It stays `ADVISORY` after any edit to
+either script until `-Verify` runs again.
