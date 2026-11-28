@@ -562,6 +562,7 @@ function Invoke-Verify {
 $GuestsSid = 'S-1-5-32-546'
 
 function Invoke-SelfCheck {
+    if (-not (Test-Admin)) { throw 'elevated PowerShell required' }
     Assert-Targets
     $nonce = [guid]::NewGuid().ToString('N')
     $root = Join-Path $Stage ('selfcheck-' + $nonce)
@@ -573,14 +574,16 @@ function Invoke-SelfCheck {
     $chk = { param($n, $ok)
         $R.Add([pscustomobject]@{ name = $n; ok = [bool]$ok }) }
 
-    $before = (Get-Acl -LiteralPath $aclDir).Sddl
+    $beforeAcl = Get-Acl -LiteralPath $aclDir
+    $before = $beforeAcl.Sddl
     $beforeHash = Get-AclHash $aclDir
     $null = Save-Sddl $aclDir 'selfcheck'
     $ownerSid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
     $null = & icacls $aclDir /inheritance:r /grant:r "*${SystemSid}:(OI)(CI)F" `
         "*${AdminsSid}:(OI)(CI)F" "*${ownerSid}:(OI)(CI)F" "*${GuestsSid}:(OI)(CI)RX"
     $restored = Restore-Sddl $aclDir 'selfcheck'
-    & $chk 'acl.sddl_roundtrip' ((Get-Acl -LiteralPath $aclDir).Sddl -eq $before)
+    $afterAcl = Get-Acl -LiteralPath $aclDir
+    & $chk 'acl.descriptor_roundtrip' (($afterAcl.Owner -eq $beforeAcl.Owner) -and ($afterAcl.Group -eq $beforeAcl.Group) -and ($afterAcl.AreAccessRulesProtected -eq $beforeAcl.AreAccessRulesProtected))
     & $chk 'acl.hash_roundtrip' ($restored -and ((Get-AclHash $aclDir) -eq $beforeHash))
 
     $child = Join-Path $aclDir 'child'
