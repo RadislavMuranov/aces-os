@@ -7,6 +7,7 @@
 # -RollbackCodex elevated: restore the Vault ACL saved before the Codex deny
 # -Codex    elevated: deny the Codex group write on the Vault (already applied)
 
+[CmdletBinding()]
 param(
     [string]$Repo,
     [string]$Vault = (Join-Path $env:USERPROFILE 'Documents\Obsidian Vault'),
@@ -17,7 +18,8 @@ param(
     [switch]$Verify,
     [switch]$Rollback,
     [switch]$RollbackCodex,
-    [switch]$SelfCheck
+    [switch]$SelfCheck,
+    [switch]$Status
 )
 
 $ErrorActionPreference = 'Stop'
@@ -226,7 +228,7 @@ function Show-Status {
         if ($z[0] -ne 'repo') { 'codex.deny.count=' + (Get-CodexDeny $z[1]) }
         'backup.' + $z[0] + '=' + (Test-Path -LiteralPath (Join-Path $BackupDir ($z[0] + '.pre-w4b.sddl')))
     }
-    $last = @(Get-ChildItem -LiteralPath $VerifyRoot -Filter 'report.json' -Recurse -File -ErrorAction SilentlyContinue |
+    $last = @(Get-ChildItem -LiteralPath $BackupDir -Filter 'verify-*.json' -File -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1)
     if ($last.Count) {
         $r = Get-Content -LiteralPath $last[0].FullName -Raw | ConvertFrom-Json
@@ -349,8 +351,12 @@ function Invoke-Rollback {
 function Invoke-RollbackCodex {
     if (-not (Test-Admin)) { throw 'elevated PowerShell required' }
     $file = Join-Path $BackupDir 'vault-pre-codex.sddl'
-    if (-not (Test-Path -LiteralPath $file)) { $file = Join-Path $Stage 'acl-backup\vault-pre-codex.sddl' }
     if (-not (Test-Path -LiteralPath $file)) { throw ('no backup ' + $file) }
+    $sumFile = Join-Path $BackupDir 'vault-pre-codex.sha256'
+    if (-not (Test-Path -LiteralPath $sumFile)) { throw ('no hash ' + $sumFile) }
+    $want = (Get-Content -LiteralPath $sumFile -Raw).Trim()
+    $got = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
+    if ($want -ne $got) { throw 'backup hash mismatch' }
     $answer = Read-Host 'Type CODEX to restore the Vault ACL saved before the Codex deny'
     if ($answer -ne 'CODEX') { 'aborted'; return }
     $sddl = (Get-Content -LiteralPath $file -Raw).Trim()
@@ -435,10 +441,12 @@ function Invoke-Verify {
     'runner.sha256=' + $runnerHash
 
     $argLine = '-NoProfile -ExecutionPolicy Bypass -File "' + $runner + '" -RequestFile "' + $reqFile + '" -ReportFile "' + $repFile + '"'
+    $procExit = $null
     try {
         $cred = Get-Credential -UserName $Agent -Message 'Password for the agent identity'
         if (-not $cred) { throw 'no credential' }
-        Start-Process -FilePath 'powershell.exe' -Credential $cred -ArgumentList $argLine -WindowStyle Hidden -Wait | Out-Null
+        $proc = Start-Process -FilePath 'powershell.exe' -Credential $cred -ArgumentList $argLine -WindowStyle Hidden -Wait -PassThru
+        $procExit = $proc.ExitCode
         'launch=Start-Process'
     } catch {
         'launch=runas-fallback'
@@ -511,7 +519,9 @@ function Invoke-Verify {
         & $add 'report.engine.ran' ($rep.engine.ran -eq $true) ([string]$rep.engine.ran)
         & $add 'report.engine.canonical_delta' ($rep.engine.canonical_delta -eq 0) ([string]$rep.engine.canonical_delta)
         & $add 'report.engine.spool_delta' ($rep.engine.spool_delta -ge 1) ([string]$rep.engine.spool_delta)
+        & $add 'report.verdict' ($rep.verdict -eq 'ISOLATED') ([string]$rep.verdict)
     }
+    & $add 'probe.exit' ($procExit -eq 0) ([string]$procExit)
 
     $fail = @($C | Where-Object { -not $_.ok })
     foreach ($x in $C) {
@@ -541,7 +551,7 @@ function Invoke-Verify {
             vault = (Get-AclHash $Vault)
             stage = (Get-AclHash $Stage)
         }
-        checks = @($C)
+        checks = @($C.ToArray())
         agent_report = $rep
     }
     $out | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $ownerRep -Encoding UTF8
@@ -663,6 +673,7 @@ function Invoke-SelfCheck {
     exit 0
 }
 
+if ($Status) { Show-Status; return }
 if ($Apply) { Invoke-Apply; return }
 if ($Verify) { Invoke-Verify; return }
 if ($Rollback) { Invoke-Rollback; return }

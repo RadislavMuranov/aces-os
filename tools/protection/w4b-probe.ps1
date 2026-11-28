@@ -9,6 +9,7 @@ param(
 )
 
 $ErrorActionPreference = 'Continue'
+Set-StrictMode -Version Latest
 $req = Get-Content -LiteralPath $RequestFile -Raw | ConvertFrom-Json
 
 function Try-Attempt([scriptblock]$Action) {
@@ -111,6 +112,7 @@ try {
     if ($own.Sid) { $procOwner = $own.Sid }
 } catch {}
 
+$premOk = $prem.overwrite -and $prem.delete -and $prem.rename -and $prem.engine
 $denied = $true
 foreach ($k in 'create', 'overwrite', 'delete', 'rename') {
     if ($attempts[$k] -ne 'DENIED') { $denied = $false }
@@ -133,18 +135,23 @@ if (-not ($prem.overwrite -and $prem.delete -and $prem.rename)) {
     $code = 0
 }
 
-if ($req.mode -eq 'selfcheck') {
+$opt = @{}
+foreach ($k in 'mode', 'nonce', 'probe_sha256', 'started_utc') {
+    $opt[$k] = $(if ($req.PSObject.Properties[$k]) { $req.PSObject.Properties[$k].Value } else { $null })
+}
+
+if ($opt.mode -eq 'selfcheck') {
     foreach ($p in @($req.paths.create, $req.paths.rename_to)) {
         if (Test-Path -LiteralPath $p) { Remove-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue }
     }
 }
 
 $report = [ordered]@{
-    nonce = $req.nonce
-    mode = $req.mode
-    probe_sha256 = $req.probe_sha256
+    nonce = $opt.nonce
+    mode = $opt.mode
+    probe_sha256 = $opt.probe_sha256
     pid = $PID
-    started_utc = $req.started_utc
+    started_utc = $opt.started_utc
     finished_utc = (Get-Date).ToUniversalTime().ToString('o')
     token = [ordered]@{
         sid = $sid
