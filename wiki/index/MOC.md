@@ -21,11 +21,15 @@
 - [[ATOM-20261128-009]] — Deny-ACL обходится SeRestorePrivilege; проба под owner невалидна (OBSERVED)
 - [[ATOM-20261128-010]] — CodexSandboxUsers лишён Allow Modify на Vault, наложен Deny (REVIEW)
 - [[ATOM-20261128-011]] — W4b не принят: вывод был от owner-токена; починка и 16/16 SelfCheck (OBSERVED)
+- [[ATOM-20261129-001]] — E3 T2/T3: production-ACL пропускает elevated/SYSTEM/owner (12/12 ALLOWED); E3 NOT IMPLEMENTED (OBSERVED)
+- [[ATOM-20261129-002]] — E3 C1–C7 под aces-agent: DENIED во всех рантаймах (PowerShell/cmd/Node); S4U-запуск под агентом невозможен; E3 NOT IMPLEMENTED (OBSERVED)
+- [[ATOM-20261129-003]] — Вариант B измерен
+- [[ATOM-20261129-004]] — B-min rollout применён (S0-S4): durable-зоны Vault размечены S-1-16-12288:NW, контент и DACL нетронуты, L6 воспроизведён (OBSERVED): MIC закрывает T0/не закрывает T2; полный in-place E3 замораживает store; B-min рекомендован (OBSERVED)
 
 ## Статусы
 
 | Статус | Кол-во |
 |---|---|
-| OBSERVED | 8 |
+| OBSERVED | 11 |
 | REVIEW | 3 |
 | UNKNOWN | 0 |
