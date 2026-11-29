@@ -1,0 +1,29 @@
+{
+  "transition": {
+    "transition_ref": "wiki-loop-closure-2026-11-29",
+    "canonical_ref": "wiki/atoms/ATOM-20261129-005-wiki-loop-acceptance-closure.md",
+    "has_history": true
+  },
+  "verification": {
+    "status": "PASS",
+    "verification_context_ref": "node --experimental-strip-types --test tests/accept-verified-transition.test.ts tests/accept-transition-writer.test.ts (12/12 PASS, 2026-11-29) @sha256:44e18da4ead543768c79b2beba0f0691ce0d2a8df38cc260c1156393444dc22b"
+  },
+  "binding": {
+    "canonical_ref": "wiki/atoms/ATOM-20261129-005-wiki-loop-acceptance-closure.md",
+    "authority_ref": "aces-os/owner",
+    "capability_ref": "user-directive-2026-11-29-wiki-loop-proof-and-acceptance-binding-closure",
+    "policy_ref": "docs/product/P0/AOC-001-verified-transition-contract.md (RESTORED 2026-11-28)",
+    "verification_context_ref": "node --experimental-strip-types --test tests/accept-verified-transition.test.ts tests/accept-transition-writer.test.ts (12/12 PASS, 2026-11-29) @sha256:44e18da4ead543768c79b2beba0f0691ce0d2a8df38cc260c1156393444dc22b"
+  },
+  "authority": {
+    "accepted": true,
+    "authority_ref": "aces-os/owner",
+    "capability_ref": "user-directive-2026-11-29-wiki-loop-proof-and-acceptance-binding-closure",
+    "policy_ref": "docs/product/P0/AOC-001-verified-transition-contract.md (RESTORED 2026-11-28)"
+  },
+  "evidence": {
+    "path": "wiki/acceptance/evidence/20261129-test-run.txt",
+    "algorithm": "sha256",
+    "sha256": "44e18da4ead543768c79b2beba0f0691ce0d2a8df38cc260c1156393444dc22b"
+  }
+}

@@ -1,0 +1,20 @@
+✔ produces a full accepted-state record for a fully bound transition (2.4215ms)
+✔ rejects a verification context that does not name the evidence digest (0.28ms)
+✔ rejects kernel rejections without writing a record (1.4578ms)
+✔ rejects missing history before any acceptance (0.3313ms)
+✔ rejects verification failure even with a bound context (0.3289ms)
+✔ record keeps inputs verbatim for reconstructibility (0.2594ms)
+✔ accepts only a fully bound verified transition (2.6946ms)
+✔ rejects missing history (0.3955ms)
+✔ rejects verification failure (0.301ms)
+✔ rejects missing binding or authority acceptance (0.3694ms)
+✔ rejects empty acceptance binding references (0.459ms)
+✔ rejects every cross-boundary reference mismatch (0.3601ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 289.5964

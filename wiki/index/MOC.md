@@ -1,6 +1,6 @@
 # MOC — индекс атомов знаний
 
-**Обновлено:** 2026-11-28 · **Всего атомов:** 11 · **Правила:** `../README.md` · **Шаблон:** `../atoms/_ATOM-TEMPLATE.md`
+**Обновлено:** 2026-11-29 · **Всего атомов:** 16 · **Правила:** `../README.md` · **Шаблон:** `../atoms/_ATOM-TEMPLATE.md`
 
 ## Восстановление и состояние second-brain-mcp
 
@@ -26,10 +26,14 @@
 - [[ATOM-20261129-003]] — Вариант B измерен
 - [[ATOM-20261129-004]] — B-min rollout применён (S0-S4): durable-зоны Vault размечены S-1-16-12288:NW, контент и DACL нетронуты, L6 воспроизведён (OBSERVED): MIC закрывает T0/не закрывает T2; полный in-place E3 замораживает store; B-min рекомендован (OBSERVED)
 
+## Петля и acceptance
+
+- [[ATOM-20261129-005]] — полный Wiki-loop end-to-end (цикл 001-004 закрыт коммитом 30c1452); Acceptance Binding закрыт рабочим writer-ом: 12/12 PASS, ACCEPTED-запись с evidence sha256, негативный контроль fail-closed (OBSERVED)
+
 ## Статусы
 
 | Статус | Кол-во |
 |---|---|
-| OBSERVED | 11 |
+| OBSERVED | 13 |
 | REVIEW | 3 |
 | UNKNOWN | 0 |
