@@ -1,6 +1,6 @@
 # MOC — индекс атомов знаний
 
-**Обновлено:** 2026-11-29 · **Всего атомов:** 16 · **Правила:** `../README.md` · **Шаблон:** `../atoms/_ATOM-TEMPLATE.md`
+**Обновлено:** 2026-11-29 · **Всего атомов:** 17 · **Правила:** `../README.md` · **Шаблон:** `../atoms/_ATOM-TEMPLATE.md`
 
 ## Восстановление и состояние second-brain-mcp
 
@@ -29,11 +29,12 @@
 ## Петля и acceptance
 
 - [[ATOM-20261129-005]] — полный Wiki-loop end-to-end (цикл 001-004 закрыт коммитом 30c1452); Acceptance Binding закрыт рабочим writer-ом: 12/12 PASS, ACCEPTED-запись с evidence sha256, негативный контроль fail-closed (OBSERVED)
+- [[ATOM-20261129-006]] — Acceptance ratified владельцем; ветка опубликована 5569f04..fd3d9c8, post-push verification 5/5, 0 protection-domain; дефект кириллического HOME у встроенного git (OBSERVED)
 
 ## Статусы
 
 | Статус | Кол-во |
 |---|---|
-| OBSERVED | 13 |
+| OBSERVED | 14 |
 | REVIEW | 3 |
 | UNKNOWN | 0 |
